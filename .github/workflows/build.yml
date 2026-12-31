@@ -7,6 +7,8 @@ on:
       - main
       - master
       - 'feature/**'
+  pull_request:
+    branches: [ main ]
 
 permissions:
   contents: read
