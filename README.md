@@ -1,24 +1,20 @@
-# Skill Tree — Forge 1.20.1
+# Arcane Ascension — Skill Tree
 
-Starter RPG skill-tree mod for Minecraft Java 1.20.1 / Forge 47.2.0.
+Minecraft Java Edition 1.20.1 · Minecraft Forge 47.2.0 · Java 17
 
-## Current starter features
-- Press **K** in-game to open the skill tree.
-- Four starter skills: Power, Vitality, Mining and Archery.
-- Unlocks spend Minecraft experience levels.
-- Vitality adds max health; Mining grants Haste; Archery grants Speed.
+## Current development build
 
-## Build the JAR on GitHub (no Gradle installation on your PC)
+This branch is the next development version of the mod.
 
-1. Create/sign in to a GitHub account.
-2. Create a **public** repository, for example `SkillTreeForge`.
-3. Upload the contents of this project folder to the repository (including the hidden `.github` folder).
-4. Open the repository's **Actions** tab.
-5. Select **Build Forge mod** and press **Run workflow** (or wait for the build after pushing to `main`).
-6. Open the completed workflow run. Under **Artifacts**, download `skilltree-forge-1.20.1`.
-7. Extract the downloaded artifact ZIP. The `.jar` inside goes into `.minecraft/mods`.
+- Six skill paths: Warrior, Mage, Archer, Assassin, Miner and Alchemist.
+- Four progression nodes in each path (24 skills total).
+- Skill purchases are validated by the server and stored in the player's persistent data.
+- Unlock state is synchronized to the client on login, respawn and dimension change.
+- Press **K** to open the skill tree; press **K** or **Esc** to close it.
+- Initial passive effects are implemented for several skills.
 
-## Important
-This repository contains the original starter implementation, not the planned expanded version with six branches, 150 skills, bosses, structures or an admin panel. Those features still need to be implemented. The workflow automates compilation; it does not add those features or guarantee a successful build. If the build fails, open the workflow run and share the error log.
+## Build
 
-Target: Java 17, Minecraft 1.20.1, Forge 47.2.0.
+The GitHub Actions workflow builds the Forge mod and uploads the JAR as an artifact named `skilltree-forge-1.20.1`.
+
+This is an early foundation release. More skills, effects, progression rewards, content and balancing are planned; not all planned features are implemented yet.
