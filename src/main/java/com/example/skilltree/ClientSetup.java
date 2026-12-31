@@ -13,13 +13,14 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraft.client.Minecraft;
+import com.mojang.blaze3d.platform.InputConstants;
 
 @EventBusSubscriber(modid=SkillTreeMod.MODID, bus=EventBusSubscriber.Bus.MOD, value=Dist.CLIENT)
 public class ClientSetup {
     public static KeyMapping OPEN;
     @SubscribeEvent
     public static void registerKeys(RegisterKeyMappingsEvent event) {
-        OPEN=new KeyMapping("key.skilltree.open", KeyConflictContext.IN_GAME, GLFW.GLFW_KEY_K, "key.categories.skilltree");
+        OPEN = new KeyMapping("key.skilltree.open", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, "key.categories.skilltree");
         event.register(OPEN);
         MinecraftForge.EVENT_BUS.register(ClientSetup.class);
     }
