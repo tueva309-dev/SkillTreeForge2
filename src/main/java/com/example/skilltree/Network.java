@@ -23,6 +23,7 @@ public class Network {
   CHANNEL.messageBuilder(OpenAdminPacket.class,id++,net.minecraftforge.network.NetworkDirection.PLAY_TO_CLIENT).encoder((p,b)->{}).decoder(b->new OpenAdminPacket()).consumerMainThread(OpenAdminPacket::handle).add();
   CHANNEL.messageBuilder(RequestAdminPacket.class,id++,net.minecraftforge.network.NetworkDirection.PLAY_TO_SERVER).encoder((p,b)->{}).decoder(b->new RequestAdminPacket()).consumerMainThread(RequestAdminPacket::handle).add();
   CHANNEL.messageBuilder(ToggleAbilitiesPacket.class,id++,net.minecraftforge.network.NetworkDirection.PLAY_TO_SERVER).encoder((p,b)->{}).decoder(b->new ToggleAbilitiesPacket()).consumerMainThread(ToggleAbilitiesPacket::handle).add();
+  CHANNEL.messageBuilder(UseAbilityPacket.class,id++,net.minecraftforge.network.NetworkDirection.PLAY_TO_SERVER).encoder((p,b)->b.writeUtf(p.skill)).decoder(b->new UseAbilityPacket(b.readUtf())).consumerMainThread(UseAbilityPacket::handle).add();
  }
  private static void init(ServerPlayer p){
   var root=p.getPersistentData();var t=root.getCompound("skilltree");
@@ -47,6 +48,7 @@ public class Network {
  public static void chooseSubclass(String s){CHANNEL.sendToServer(new ChooseSubclassPacket(s));}
  public static void unlock(String s){CHANNEL.sendToServer(new UnlockPacket(s));}
  public static void toggleAbilities(){CHANNEL.sendToServer(new ToggleAbilitiesPacket());}
+ public static void useAbility(String skill){CHANNEL.sendToServer(new UseAbilityPacket(skill));}
  public static void requestAdmin(){CHANNEL.sendToServer(new RequestAdminPacket());}
  public static void adminGrant(String t,int n){CHANNEL.sendToServer(new AdminActionPacket("grant",t,n,""));}
  public static void adminClass(String t,String c){CHANNEL.sendToServer(new AdminActionPacket("class",t,0,c));}
@@ -55,6 +57,54 @@ public class Network {
  public static class UnlockPacket{final String skill;UnlockPacket(String s){skill=s;}void handle(Supplier<NetworkEvent.Context>x){x.get().enqueueWork(()->{ServerPlayer p=x.get().getSender();if(p==null)return;init(p);Skill.byId(skill).ifPresent(s->{var t=p.getPersistentData().getCompound("skilltree");var u=t.getCompound("unlocked");if(!t.getString("class").equals(s.owner.name())||t.getString("subclass").isEmpty()||u.getBoolean(s.name())||(s.prerequisite!=null&&!u.getBoolean(s.prerequisite.name()))||t.getInt("points")<s.cost)return;t.putInt("points",t.getInt("points")-s.cost);u.putBoolean(s.name(),true);t.put("unlocked",u);p.getPersistentData().put("skilltree",t);sync(p);});});x.get().setPacketHandled(true);}}
  public static class ToggleAbilitiesPacket{void handle(Supplier<NetworkEvent.Context>x){x.get().enqueueWork(()->{ServerPlayer p=x.get().getSender();if(p==null)return;init(p);var t=p.getPersistentData().getCompound("skilltree");if(t.getString("class").isEmpty())return;t.putBoolean("abilities_enabled",!t.getBoolean("abilities_enabled"));if(!t.getBoolean("abilities_enabled")){for(var effect:java.util.List.of(net.minecraft.world.effect.MobEffects.INVISIBILITY,net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED,net.minecraft.world.effect.MobEffects.DAMAGE_BOOST,net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE,net.minecraft.world.effect.MobEffects.DIG_SPEED,net.minecraft.world.effect.MobEffects.NIGHT_VISION,net.minecraft.world.effect.MobEffects.REGENERATION,net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE,net.minecraft.world.effect.MobEffects.JUMP,net.minecraft.world.effect.MobEffects.LUCK))p.removeEffect(effect);var hp=p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);if(hp!=null&&hp.getModifier(java.util.UUID.fromString("6d9d4db0-5ef0-4bdb-ae83-2f63ab16b112"))!=null)hp.removeModifier(java.util.UUID.fromString("6d9d4db0-5ef0-4bdb-ae83-2f63ab16b112"));}p.getPersistentData().put("skilltree",t);p.sendSystemMessage(Component.literal("Способности: "+(t.getBoolean("abilities_enabled")?"включены":"выключены")));sync(p);});x.get().setPacketHandled(true);}}
  public static class AdminActionPacket{final String action,target,classId;final int amount;AdminActionPacket(String a,String t,int n,String c){action=a;target=t;amount=n;classId=c;}void handle(Supplier<NetworkEvent.Context>x){x.get().enqueueWork(()->{ServerPlayer admin=x.get().getSender();if(admin==null||!admin.hasPermissions(2))return;ServerPlayer p=admin.server.getPlayerList().getPlayerByName(target);if(p==null){admin.sendSystemMessage(Component.literal("Игрок не найден или не в сети."));return;}init(p);var t=p.getPersistentData().getCompound("skilltree");if(action.equals("grant"))t.putInt("points",Math.max(0,Math.min(100000,t.getInt("points")+amount)));else if(action.equals("class")){SkillClass c=SkillClass.byId(classId);if(c!=null){t.putString("class",c.name());t.putString("subclass","");t.put("unlocked",new net.minecraft.nbt.CompoundTag());t.putBoolean("abilities_enabled",true);giveClassWeapon(p,c.name());}}p.getPersistentData().put("skilltree",t);sync(p);admin.sendSystemMessage(Component.literal("Данные SkillTree обновлены для "+target));});x.get().setPacketHandled(true);}}
+
+ public static class UseAbilityPacket {
+  final String skill; UseAbilityPacket(String s){skill=s;}
+  void handle(Supplier<NetworkEvent.Context> x){x.get().enqueueWork(()->{
+   ServerPlayer p=x.get().getSender(); if(p==null)return; init(p);
+   var data=p.getPersistentData().getCompound("skilltree"); var unlocked=data.getCompound("unlocked");
+   Skill ability=Skill.byId(skill).orElse(null);
+   if(ability==null||!ability.isActive()||!unlocked.getBoolean(skill)||!data.getString("class").equals(ability.owner.name())||!data.getBoolean("abilities_enabled"))return;
+   long now=p.level().getGameTime(); String key="skilltree_cd_"+skill; long ready=data.getLong(key);
+   if(now<ready){p.sendSystemMessage(Component.literal("Способность перезаряжается: "+((ready-now+19)/20)+" сек."));return;}
+   int cooldown=useAbilityServer(p,skill);
+   if(cooldown>0){data.putLong(key,now+cooldown*20L);p.getPersistentData().put("skilltree",data);}
+  });x.get().setPacketHandled(true);}
+ }
+ private static net.minecraft.world.entity.Mob aimedMob(ServerPlayer p,double range){
+  var start=p.getEyePosition(); var direction=p.getLookAngle(); var end=start.add(direction.scale(range));
+  var hit=net.minecraft.world.entity.projectile.ProjectileUtil.getEntityHitResult(p,start,end,
+   p.getBoundingBox().expandTowards(direction.scale(range)).inflate(1.0),
+   e->e.isPickable()&&e instanceof net.minecraft.world.entity.Mob,range*range);
+  return hit!=null&&hit.getEntity() instanceof net.minecraft.world.entity.Mob mob?mob:null;
+ }
+ private static int useAbilityServer(ServerPlayer p,String skill){
+  var level=p.serverLevel(); var mobs=level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class,p.getBoundingBox().inflate(5),m->m.isAlive());
+  switch(skill){
+   case "WARRIOR_EXECUTION" -> {var target=aimedMob(p,6);if(target==null){p.sendSystemMessage(Component.literal("Нет моба в прицеле (6 блоков)."));return 0;}
+    if(target.getType()==net.minecraft.world.entity.EntityType.WITHER||target.getType()==net.minecraft.world.entity.EntityType.ENDER_DRAGON||target.getType()==net.minecraft.world.entity.EntityType.WARDEN||target.getMaxHealth()>80){p.sendSystemMessage(Component.literal("Эту цель нельзя казнить."));return 0;}
+    target.hurt(p.damageSources().playerAttack(p),target.getMaxHealth()+100);p.sendSystemMessage(Component.literal("Казнь!"));return 30;}
+   case "WARRIOR_BULWARK" -> {p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE,100,1));return 35;}
+   case "WARRIOR_WARCRY" -> {for(var e:level.getEntitiesOfClass(net.minecraft.world.entity.player.Player.class,p.getBoundingBox().inflate(8))) {e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_BOOST,160,0));e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED,160,0));}return 45;}
+   case "MAGE_ARCANE_BOLT" -> {var target=aimedMob(p,18);if(target==null){p.sendSystemMessage(Component.literal("Нет цели в прицеле."));return 0;}target.hurt(p.damageSources().magic(),14);target.setSecondsOnFire(3);return 12;}
+   case "MAGE_FROST_NOVA" -> {for(var m:mobs){m.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN,100,3));m.hurt(p.damageSources().magic(),5);}return 30;}
+   case "MAGE_BLINK" -> {var d=p.getLookAngle().normalize();double x=p.getX()+d.x*5,z=p.getZ()+d.z*5;double y=p.getY();var pos=new net.minecraft.core.BlockPos((int)Math.floor(x),(int)Math.floor(y),(int)Math.floor(z));if(level.getBlockState(pos).isAir()&&level.getBlockState(pos.above()).isAir()){p.teleportTo(x,y,z);p.fallDistance=0;return 12;}p.sendSystemMessage(Component.literal("Путь для скачка заблокирован."));return 0;}
+   case "ARCHER_MARKSMAN" -> {var target=aimedMob(p,24);if(target==null){p.sendSystemMessage(Component.literal("Нет цели в прицеле."));return 0;}target.hurt(p.damageSources().arrow(p,p),18);return 18;}
+   case "ARCHER_VOLLEY" -> {int hits=0;for(var m:mobs){var delta=m.position().subtract(p.position()).normalize();if(p.getLookAngle().dot(delta)>0.55){m.hurt(p.damageSources().arrow(p,p),7);hits++;}}p.sendSystemMessage(Component.literal("Залп: целей поражено "+hits));return 25;}
+   case "ARCHER_EVADE" -> {var d=p.getLookAngle().multiply(-1);p.setDeltaMovement(d.x*1.1,0.35,d.z*1.1);p.hurtMarked=true;p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOW_FALLING,80,0));return 18;}
+   case "ASSASSIN_SHADOWSTEP" -> {var target=aimedMob(p,8);if(target==null){p.sendSystemMessage(Component.literal("Нет цели в прицеле."));return 0;}var d=target.getLookAngle().multiply(-1);p.teleportTo(target.getX()+d.x*1.5,target.getY(),target.getZ()+d.z*1.5);target.hurt(p.damageSources().playerAttack(p),12);return 20;}
+   case "ASSASSIN_SMOKE" -> {p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.INVISIBILITY,120,0));p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED,120,1));return 35;}
+   case "ASSASSIN_MARK" -> {var target=aimedMob(p,12);if(target==null){p.sendSystemMessage(Component.literal("Нет цели в прицеле."));return 0;}target.getPersistentData().putLong("skilltree_marked_until",level.getGameTime()+200);p.sendSystemMessage(Component.literal("Цель помечена на 10 секунд."));return 18;}
+   case "MINER_SEISMIC" -> {for(var m:mobs){m.hurt(p.damageSources().playerAttack(p),10);var d=m.position().subtract(p.position()).normalize();m.push(d.x*1.1,0.45,d.z*1.1);}return 25;}
+   case "MINER_TUNNEL" -> {p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DIG_SPEED,160,2));p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED,160,1));return 30;}
+   case "MINER_GUARDIAN" -> {for(var e:level.getEntitiesOfClass(net.minecraft.world.entity.player.Player.class,p.getBoundingBox().inflate(7)))e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE,160,1));return 40;}
+   case "ALCHEMIST_RESTORATION" -> {for(var e:level.getEntitiesOfClass(net.minecraft.world.entity.player.Player.class,p.getBoundingBox().inflate(7))){e.heal(8);e.removeEffect(net.minecraft.world.effect.MobEffects.POISON);e.removeEffect(net.minecraft.world.effect.MobEffects.WEAKNESS);}return 35;}
+   case "ALCHEMIST_BERSERK_BREW" -> {p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_BOOST,200,1));p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED,200,1));return 40;}
+   case "ALCHEMIST_CLEANSING" -> {for(var e:level.getEntitiesOfClass(net.minecraft.world.entity.player.Player.class,p.getBoundingBox().inflate(7))){e.removeEffect(net.minecraft.world.effect.MobEffects.POISON);e.removeEffect(net.minecraft.world.effect.MobEffects.WITHER);e.removeEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN);e.removeEffect(net.minecraft.world.effect.MobEffects.WEAKNESS);e.removeEffect(net.minecraft.world.effect.MobEffects.BLINDNESS);}return 30;}
+   default -> {return 0;}
+  }
+ }
+
  public static class StatePacket{final String classId,subclassId;final int points;final String[] unlocked;final boolean enabled;StatePacket(String c,String sub,int p,String[]u,boolean e){classId=c;subclassId=sub;points=p;unlocked=u;enabled=e;}void handle(Supplier<NetworkEvent.Context>x){x.get().enqueueWork(()->{SkillTreeClientState.set(classId,subclassId,points,unlocked,enabled);net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT,()->()->ClientPacketHandler.refreshTree(classId.isEmpty()||subclassId.isEmpty()));});x.get().setPacketHandled(true);}}
  public static class OpenAdminPacket{void handle(Supplier<NetworkEvent.Context>x){x.get().enqueueWork(()->net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT,()->()->ClientPacketHandler.openAdmin()));x.get().setPacketHandled(true);}}
  public static class RequestAdminPacket{void handle(Supplier<NetworkEvent.Context>x){x.get().enqueueWork(()->{ServerPlayer p=x.get().getSender();if(p!=null&&p.hasPermissions(2))CHANNEL.send(PacketDistributor.PLAYER.with(()->p),new OpenAdminPacket());});x.get().setPacketHandled(true);}}
