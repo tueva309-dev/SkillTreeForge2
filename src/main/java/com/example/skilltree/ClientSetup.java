@@ -13,6 +13,7 @@ import org.lwjgl.glfw.GLFW;
 public class ClientSetup {
     public static KeyMapping OPEN;
     public static KeyMapping TOGGLE_ABILITIES;
+    public static KeyMapping USE_ABILITY;
 
     @SubscribeEvent
     public static void registerKeys(RegisterKeyMappingsEvent event) {
@@ -22,5 +23,7 @@ public class ClientSetup {
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, "key.categories.skilltree");
         event.register(OPEN);
         event.register(TOGGLE_ABILITIES);
+        USE_ABILITY = new KeyMapping("key.skilltree.use_ability", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, "key.categories.skilltree");
+        event.register(USE_ABILITY);
     }
 }
