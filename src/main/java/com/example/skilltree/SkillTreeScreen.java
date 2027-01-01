@@ -23,6 +23,10 @@ public class SkillTreeScreen extends Screen {
     addRenderableWidget(Button.builder(Component.literal((bought?"✓ ":"")+s.title+"  ·  "+s.cost+"✦"),b->{if(!SkillTreeClientState.unlocked.contains(s.name()))Network.unlock(s.name());}).bounds(x,y,cardW,cardH).build()).active=canBuy;
    }
   }
+  if(!SkillTreeClientState.classId.isEmpty()) {
+   addRenderableWidget(Button.builder(Component.literal("Способности: "+(SkillTreeClientState.abilitiesEnabled?"ВКЛ":"ВЫКЛ")),b->Network.toggleAbilities())
+    .bounds(width/2+48,68,142,20).build());
+  }
   addRenderableWidget(Button.builder(Component.literal("✕"),b->onClose()).bounds(width/2+190,27,22,20).build());
  }
  @Override public void render(GuiGraphics g,int mx,int my,float partial){
