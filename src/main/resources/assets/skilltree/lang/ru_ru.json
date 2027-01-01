@@ -31,5 +31,6 @@
   "item.skilltree.alchemist_goggles": "Очки алхимика",
   "item.skilltree.alchemist_coat": "Халат алхимика",
   "item.skilltree.alchemist_leggings": "Поножи алхимика",
-  "item.skilltree.alchemist_boots": "Сапоги алхимика"
+  "item.skilltree.alchemist_boots": "Сапоги алхимика",
+  "key.skilltree.use_ability": "Использовать активную способность"
 }
