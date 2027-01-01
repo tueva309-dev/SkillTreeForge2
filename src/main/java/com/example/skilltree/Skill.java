@@ -57,5 +57,14 @@ public enum Skill {
  ALCHEMIST_CLEANSING(SkillClass.ALCHEMIST,"Очищающий туман","АКТИВНО: снимает отрицательные эффекты с союзников поблизости.",4,ALCHEMIST_RESTORATION);
  public final SkillClass owner; public final String title,description; public final int cost; public final Skill prerequisite;
  Skill(SkillClass o,String t,String d,int c,Skill p){owner=o;title=t;description=d;cost=c;prerequisite=p;}
+ public boolean isActive(){return switch(this){
+  case WARRIOR_EXECUTION,WARRIOR_BULWARK,WARRIOR_WARCRY,
+       MAGE_ARCANE_BOLT,MAGE_FROST_NOVA,MAGE_BLINK,
+       ARCHER_MARKSMAN,ARCHER_VOLLEY,ARCHER_EVADE,
+       ASSASSIN_SHADOWSTEP,ASSASSIN_SMOKE,ASSASSIN_MARK,
+       MINER_SEISMIC,MINER_TUNNEL,MINER_GUARDIAN,
+       ALCHEMIST_RESTORATION,ALCHEMIST_BERSERK_BREW,ALCHEMIST_CLEANSING -> true;
+  default -> false;
+ };}
  public static Optional<Skill> byId(String id){try{return Optional.of(valueOf(id));}catch(Exception e){return Optional.empty();}}
 }
