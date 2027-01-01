@@ -36,7 +36,25 @@ public enum Skill {
  ALCHEMIST_MASTER(SkillClass.ALCHEMIST,"Мастер эликсиров","Мастер знает, как раскрыть потенциал сложных составов. Пассивно поддерживает защиту и готовит путь к высшей алхимии.",3,ALCHEMIST_TONIC),
  ALCHEMIST_HEAL(SkillClass.ALCHEMIST,"Целебный настой","Смесь целебных трав постепенно возвращает силы. Даёт эффект Регенерации I и помогает восстановить здоровье.",2,ALCHEMIST_BREW),
  ALCHEMIST_PURIFY(SkillClass.ALCHEMIST,"Очищение","Очищающий состав укрепляет организм против опасностей. Даёт эффект Сопротивления I.",3,ALCHEMIST_HEAL),
- ALCHEMIST_CATALYST(SkillClass.ALCHEMIST,"Катализатор","Редкий катализатор ускоряет реакции и усиливает тело. Даёт эффект Силы I.",3,ALCHEMIST_MASTER);
+ ALCHEMIST_CATALYST(SkillClass.ALCHEMIST,"Катализатор","Редкий катализатор ускоряет реакции и усиливает тело. Даёт эффект Силы I.",3,ALCHEMIST_MASTER),
+ WARRIOR_EXECUTION(SkillClass.WARRIOR,"Казнь","АКТИВНО: наведи взгляд на обычного моба в радиусе 6 блоков и нажми G. Убивает цель; боссы защищены.",5,WARRIOR_CHARGE),
+ WARRIOR_BULWARK(SkillClass.WARRIOR,"Железная стена","АКТИВНО: Сопротивление II на 5 секунд. Перезарядка 35 секунд.",4,WARRIOR_REGEN),
+ WARRIOR_WARCRY(SkillClass.WARRIOR,"Боевой клич","АКТИВНО: усиливает ближайших союзников Скоростью и Силой на 8 секунд.",4,WARRIOR_BULWARK),
+ MAGE_ARCANE_BOLT(SkillClass.MAGE,"Арканный заряд","АКТИВНО: магический удар по мобу под прицелом на расстоянии до 18 блоков.",5,MAGE_OVERLOAD),
+ MAGE_FROST_NOVA(SkillClass.MAGE,"Ледяная nova","АКТИВНО: замедляет врагов вокруг на 5 секунд.",4,MAGE_FROST),
+ MAGE_BLINK(SkillClass.MAGE,"Скачок","АКТИВНО: телепортирует вперёд, если путь свободен.",4,MAGE_ARCANE_BOLT),
+ ARCHER_MARKSMAN(SkillClass.ARCHER,"Смертельная метка","АКТИВНО: мощный точный выстрел по мобу под прицелом до 24 блоков.",5,ARCHER_FOCUS),
+ ARCHER_VOLLEY(SkillClass.ARCHER,"Залп","АКТИВНО: наносит урон врагам перед собой.",4,ARCHER_MARKSMAN),
+ ARCHER_EVADE(SkillClass.ARCHER,"Уклонение","АКТИВНО: рывок назад и краткая защита от падения.",4,ARCHER_TRACKER),
+ ASSASSIN_SHADOWSTEP(SkillClass.ASSASSIN,"Шаг сквозь тень","АКТИВНО: рывок к мобу под прицелом до 8 блоков и мощный удар.",5,ASSASSIN_EXECUTE),
+ ASSASSIN_SMOKE(SkillClass.ASSASSIN,"Дымовая завеса","АКТИВНО: невидимость и скорость на 6 секунд.",4,ASSASSIN_VANISH),
+ ASSASSIN_MARK(SkillClass.ASSASSIN,"Метка смерти","АКТИВНО: усиливает следующий удар по мобу под прицелом.",4,ASSASSIN_SHADOWSTEP),
+ MINER_SEISMIC(SkillClass.MINER,"Сейсмический удар","АКТИВНО: наносит урон мобам в радиусе 5 блоков.",5,MINER_STONE_SKIN),
+ MINER_TUNNEL(SkillClass.MINER,"Подземный рывок","АКТИВНО: Спешка III и Скорость II на 8 секунд.",4,MINER_VEIN),
+ MINER_GUARDIAN(SkillClass.MINER,"Каменный страж","АКТИВНО: защитная аура для себя и союзников.",4,MINER_SEISMIC),
+ ALCHEMIST_RESTORATION(SkillClass.ALCHEMIST,"Большое восстановление","АКТИВНО: лечит тебя и союзников рядом, снимает яд и слабость.",5,ALCHEMIST_PURIFY),
+ ALCHEMIST_BERSERK_BREW(SkillClass.ALCHEMIST,"Эликсир ярости","АКТИВНО: Сила II и Скорость II на 10 секунд.",4,ALCHEMIST_CATALYST),
+ ALCHEMIST_CLEANSING(SkillClass.ALCHEMIST,"Очищающий туман","АКТИВНО: снимает отрицательные эффекты с союзников поблизости.",4,ALCHEMIST_RESTORATION);
  public final SkillClass owner; public final String title,description; public final int cost; public final Skill prerequisite;
  Skill(SkillClass o,String t,String d,int c,Skill p){owner=o;title=t;description=d;cost=c;prerequisite=p;}
  public static Optional<Skill> byId(String id){try{return Optional.of(valueOf(id));}catch(Exception e){return Optional.empty();}}
