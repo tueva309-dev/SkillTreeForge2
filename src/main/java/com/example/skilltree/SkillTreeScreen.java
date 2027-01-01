@@ -6,15 +6,23 @@ import net.minecraft.client.gui.components.Button;
 import java.util.ArrayList;
 import java.util.List;
 public class SkillTreeScreen extends Screen {
- private String message="Выбери класс, чтобы начать путь.";
  public SkillTreeScreen(){super(Component.literal("Древо специализации"));}
  @Override protected void init(){
   if(SkillTreeClientState.classId.isEmpty()){
-   int y=height/2-75;for(SkillClass c:SkillClass.values()){final String id=c.name();addRenderableWidget(Button.builder(Component.literal(c.title+" — "+c.description),b->Network.chooseClass(id)).bounds(width/2-135,y,270,24).build();y+=29;}
+   int y=height/2-75;
+   for(SkillClass c:SkillClass.values()){
+    final String classId=c.name();
+    addRenderableWidget(Button.builder(Component.literal(c.title+" — "+c.description),b->Network.chooseClass(classId)).bounds(width/2-135,y,270,24).build());
+    y+=29;
+   }
   }else{
    SkillClass c=SkillClass.byId(SkillTreeClientState.classId);if(c==null)return;
    List<Skill> skills=new ArrayList<>();for(Skill s:Skill.values())if(s.owner==c)skills.add(s);
-   int start=width/2-130;for(int i=0;i<skills.size();i++){Skill s=skills.get(i);int index=i;addRenderableWidget(Button.builder(Component.literal((SkillTreeClientState.unlocked.contains(s.name())?"✓ ":"")+s.title+"  •  "+s.cost+" очк."),b->{if(!SkillTreeClientState.unlocked.contains(s.name()))Network.unlock(s.name());}).bounds(start+(i%2)*140,height/2-45+(i/2)*58,130,42).build());}
+   int start=width/2-130;
+   for(int i=0;i<skills.size();i++){
+    Skill s=skills.get(i);
+    addRenderableWidget(Button.builder(Component.literal((SkillTreeClientState.unlocked.contains(s.name())?"✓ ":"")+s.title+"  •  "+s.cost+" очк."),b->{if(!SkillTreeClientState.unlocked.contains(s.name()))Network.unlock(s.name());}).bounds(start+(i%2)*140,height/2-45+(i/2)*58,130,42).build());
+   }
   }
  }
  @Override public void render(GuiGraphics g,int mx,int my,float partial){
