@@ -62,7 +62,6 @@ public final class SkillEffects {
         switch (data.getString("subclass")) {
             case "WARRIOR_GUARDIAN" -> {
                 apply(player, MobEffects.DAMAGE_RESISTANCE, 1);
-                apply(player, MobEffects.MOVEMENT_SLOWDOWN, 0);
             }
             case "WARRIOR_BERSERKER" -> {
                 apply(player, MobEffects.DAMAGE_BOOST, 1);
