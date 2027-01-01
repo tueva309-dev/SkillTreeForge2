@@ -59,7 +59,7 @@ public class SkillTreeScreen extends Screen {
     if(hovered!=null){
      int dy=height-108;g.fill(left+12,dy,right-12,height-51,0xFF0D1726);g.fill(left+12,dy,right-12,dy+2,0xFFD8A85C);
      g.drawString(font,hovered.title+"  ·  "+hovered.cost+" очков",left+20,dy+9,0xFFFFD98A);
-     int lineY=dy+23;for(Component line:font.split(Component.literal(hovered.description),right-left-40)){g.drawString(font,line,left+20,lineY,0xFFE0E8F2);lineY+=10;if(lineY>height-57)break;}
+     int lineY=dy+23;for(var line:font.split(Component.literal(hovered.description),right-left-40)){g.drawString(font,line,left+20,lineY,0xFFE0E8F2);lineY+=10;if(lineY>height-57)break;}
     }
     g.drawString(font,"Наведи курсор на способность, чтобы прочитать описание",left+18,height-48,0xFF9EADC0);
    }
