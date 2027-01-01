@@ -20,9 +20,13 @@ public final class SkillEffects {
         if (player.tickCount % REFRESH_INTERVAL != 0) return;
 
         var data = player.getPersistentData().getCompound("skilltree");
+        var attribute = player.getAttribute(Attributes.MAX_HEALTH);
+        if (!data.getBoolean("abilities_enabled")) {
+            if (attribute != null && attribute.getModifier(VITALITY_ID) != null) attribute.removeModifier(VITALITY_ID);
+            return;
+        }
         var unlocked = data.getCompound("unlocked");
 
-        // Permanent passive skill bonuses. Amplifier 1 means level II in Minecraft.
         if (unlocked.getBoolean("MINER_HASTE")) apply(player, MobEffects.DIG_SPEED, 0);
         if (unlocked.getBoolean("MINER_VEIN")) apply(player, MobEffects.DIG_SPEED, 1);
         if (unlocked.getBoolean("MINER_LANTERN")) apply(player, MobEffects.NIGHT_VISION, 0);
@@ -37,76 +41,33 @@ public final class SkillEffects {
                 || unlocked.getBoolean("MAGE_OVERLOAD")) {
             apply(player, MobEffects.DAMAGE_BOOST, unlocked.getBoolean("MAGE_OVERLOAD") ? 1 : 0);
         }
-        if (unlocked.getBoolean("WARRIOR_REGEN") || unlocked.getBoolean("ALCHEMIST_HEAL")) {
-            apply(player, MobEffects.REGENERATION, 0);
-        }
+        if (unlocked.getBoolean("WARRIOR_REGEN") || unlocked.getBoolean("ALCHEMIST_HEAL")) apply(player, MobEffects.REGENERATION, 0);
         if (unlocked.getBoolean("WARRIOR_CHARGE") || unlocked.getBoolean("MAGE_SPARK")
                 || unlocked.getBoolean("MAGE_MANA") || unlocked.getBoolean("ARCHER_HUNTER")
                 || unlocked.getBoolean("ARCHER_QUIVER") || unlocked.getBoolean("ARCHER_TRACKER")
                 || unlocked.getBoolean("ASSASSIN_SHADOW") || unlocked.getBoolean("ASSASSIN_REFLEX")
-                || unlocked.getBoolean("ALCHEMIST_BREW")) {
-            apply(player, MobEffects.MOVEMENT_SPEED, 0);
-        }
+                || unlocked.getBoolean("ALCHEMIST_BREW")) apply(player, MobEffects.MOVEMENT_SPEED, 0);
         if (unlocked.getBoolean("ASSASSIN_VANISH")) apply(player, MobEffects.INVISIBILITY, 0);
 
         if (unlocked.getBoolean("WARRIOR_VITALITY")) {
-            var attribute = player.getAttribute(Attributes.MAX_HEALTH);
             if (attribute != null && attribute.getModifier(VITALITY_ID) == null) {
-                attribute.addPermanentModifier(new AttributeModifier(
-                    VITALITY_ID, "SkillTree vitality", 4.0, AttributeModifier.Operation.ADDITION
-                ));
+                attribute.addPermanentModifier(new AttributeModifier(VITALITY_ID, "SkillTree vitality", 4.0, AttributeModifier.Operation.ADDITION));
             }
         }
 
-        // Every subclass has its own recognizable passive identity.
         switch (data.getString("subclass")) {
-            case "WARRIOR_GUARDIAN" -> {
-                apply(player, MobEffects.DAMAGE_RESISTANCE, 1);
-            }
-            case "WARRIOR_BERSERKER" -> {
-                apply(player, MobEffects.DAMAGE_BOOST, 1);
-                apply(player, MobEffects.MOVEMENT_SPEED, 0);
-            }
-            case "MAGE_ELEMENTALIST" -> {
-                apply(player, MobEffects.DAMAGE_BOOST, 1);
-                apply(player, MobEffects.FIRE_RESISTANCE, 0);
-            }
-            case "MAGE_ARCANIST" -> {
-                apply(player, MobEffects.DIG_SPEED, 1);
-                apply(player, MobEffects.DAMAGE_RESISTANCE, 0);
-            }
-            case "ARCHER_SNIPER" -> {
-                apply(player, MobEffects.DAMAGE_BOOST, 1);
-                apply(player, MobEffects.NIGHT_VISION, 0);
-            }
-            case "ARCHER_RANGER" -> {
-                apply(player, MobEffects.MOVEMENT_SPEED, 1);
-                apply(player, MobEffects.JUMP, 0);
-            }
-            case "ASSASSIN_DUELIST" -> {
-                apply(player, MobEffects.DAMAGE_BOOST, 1);
-                apply(player, MobEffects.MOVEMENT_SPEED, 1);
-            }
-            case "ASSASSIN_PHANTOM" -> {
-                apply(player, MobEffects.INVISIBILITY, 0);
-                apply(player, MobEffects.MOVEMENT_SPEED, 1);
-            }
-            case "MINER_GEOLOGIST" -> {
-                apply(player, MobEffects.DIG_SPEED, 1);
-                apply(player, MobEffects.LUCK, 0);
-            }
-            case "MINER_DEEP_DELVER" -> {
-                apply(player, MobEffects.NIGHT_VISION, 0);
-                apply(player, MobEffects.DAMAGE_RESISTANCE, 1);
-            }
-            case "ALCHEMIST_MEDIC" -> {
-                apply(player, MobEffects.REGENERATION, 1);
-                apply(player, MobEffects.DAMAGE_RESISTANCE, 0);
-            }
-            case "ALCHEMIST_TRANSMUTER" -> {
-                apply(player, MobEffects.DAMAGE_BOOST, 1);
-                apply(player, MobEffects.REGENERATION, 0);
-            }
+            case "WARRIOR_GUARDIAN" -> apply(player, MobEffects.DAMAGE_RESISTANCE, 1);
+            case "WARRIOR_BERSERKER" -> { apply(player, MobEffects.DAMAGE_BOOST, 1); apply(player, MobEffects.MOVEMENT_SPEED, 0); }
+            case "MAGE_ELEMENTALIST" -> { apply(player, MobEffects.DAMAGE_BOOST, 1); apply(player, MobEffects.FIRE_RESISTANCE, 0); }
+            case "MAGE_ARCANIST" -> { apply(player, MobEffects.DIG_SPEED, 1); apply(player, MobEffects.DAMAGE_RESISTANCE, 0); }
+            case "ARCHER_SNIPER" -> { apply(player, MobEffects.DAMAGE_BOOST, 1); apply(player, MobEffects.NIGHT_VISION, 0); }
+            case "ARCHER_RANGER" -> { apply(player, MobEffects.MOVEMENT_SPEED, 1); apply(player, MobEffects.JUMP, 0); }
+            case "ASSASSIN_DUELIST" -> { apply(player, MobEffects.DAMAGE_BOOST, 1); apply(player, MobEffects.MOVEMENT_SPEED, 1); }
+            case "ASSASSIN_PHANTOM" -> { apply(player, MobEffects.INVISIBILITY, 0); apply(player, MobEffects.MOVEMENT_SPEED, 1); }
+            case "MINER_GEOLOGIST" -> { apply(player, MobEffects.DIG_SPEED, 1); apply(player, MobEffects.LUCK, 0); }
+            case "MINER_DEEP_DELVER" -> { apply(player, MobEffects.NIGHT_VISION, 0); apply(player, MobEffects.DAMAGE_RESISTANCE, 1); }
+            case "ALCHEMIST_MEDIC" -> { apply(player, MobEffects.REGENERATION, 1); apply(player, MobEffects.DAMAGE_RESISTANCE, 0); }
+            case "ALCHEMIST_TRANSMUTER" -> { apply(player, MobEffects.DAMAGE_BOOST, 1); apply(player, MobEffects.REGENERATION, 0); }
             default -> { }
         }
     }
