@@ -5,7 +5,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.client.gui.components.Button;
 import java.util.ArrayList;
 import java.util.List;
-public class SkillTreeScreen extends Screen {\n private final List<Skill> visibleSkills=new ArrayList<>();
+public class SkillTreeScreen extends Screen {
+ private final List<Skill> visibleSkills=new ArrayList<>();
  public SkillTreeScreen(){super(Component.literal("Хроники героя"));}
  @Override protected void init(){
   int cx=width/2;
@@ -44,7 +45,6 @@ public class SkillTreeScreen extends Screen {\n private final List<Skill> visibl
     g.fill(left+12,height-42,right-12,height-27,0xFF253A51);
     g.drawString(font,"✦ "+SkillTreeClientState.points+" очков развития",left+20,height-38,0xFFFFD98A);
     g.drawString(font,"Открой предыдущий навык, чтобы продолжить ветку",left+188,height-38,0xFFB7C7DC);
-    List<Skill> skills=new ArrayList<>();for(Skill s:Skill.values())if(c!=null&&s.owner==c)skills.add(s);
     int cardW=126,cardH=76,gap=9,total=cardW*3+gap*2,start=cx-total/2,top=105;
     Skill hovered=null;
     for(int i=0;i<visibleSkills.size();i++){Skill s=visibleSkills.get(i);int x=start+(i%3)*(cardW+gap),y=top+(i/3)*(cardH+gap);boolean bought=SkillTreeClientState.unlocked.contains(s.name());boolean ready=s.prerequisite==null||SkillTreeClientState.unlocked.contains(s.prerequisite.name());
