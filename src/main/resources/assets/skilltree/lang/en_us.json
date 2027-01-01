@@ -4,5 +4,8 @@
   "item.skilltree.mage_focus": "Mage Focus",
   "item.skilltree.ranger_bow": "Ranger Bow",
   "item.skilltree.miner_pickaxe": "Miner's Pickaxe",
-  "item.skilltree.alchemist_catalyst": "Alchemist Catalyst"
+  "item.skilltree.alchemist_catalyst": "Alchemist Catalyst",
+  "key.skilltree.open": "Open skill tree",
+  "key.skilltree.toggle_abilities": "Toggle abilities",
+  "key.categories.skilltree": "Skill Tree"
 }
