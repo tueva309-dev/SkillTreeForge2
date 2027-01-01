@@ -19,8 +19,8 @@ public class SkillTreeScreen extends Screen {
   }else{
    SkillClass owner=SkillClass.byId(SkillTreeClientState.classId);if(owner==null)return;visibleSkills.clear();for(Skill s:Skill.values())if(s.owner==owner)visibleSkills.add(s);
    int cardW=126,cardH=76,gap=9,total=cardW*3+gap*2,start=cx-total/2,top=105;
-   for(int i=0;i<visibleSkills.size();i++){Skill s=visibleSkills.get(i);int x=start+(i%3)*(cardW+gap),y=top+(i/3)*(cardH+gap);boolean bought=SkillTreeClientState.unlocked.contains(s.name());boolean ready=s.prerequisite==null||SkillTreeClientState.unlocked.contains(s.prerequisite.name());boolean canBuy=!bought&&ready&&SkillTreeClientState.points>=s.cost;
-    addRenderableWidget(Button.builder(Component.literal((bought?"✓ ":"")+s.title+"  ·  "+s.cost+"✦"),b->{if(!SkillTreeClientState.unlocked.contains(s.name()))Network.unlock(s.name());}).bounds(x,y,cardW,cardH).build()).active=canBuy;
+   for(int i=0;i<visibleSkills.size();i++){Skill s=visibleSkills.get(i);int x=start+(i%3)*(cardW+gap),y=top+(i/3)*(cardH+gap);boolean bought=SkillTreeClientState.unlocked.contains(s.name());boolean ready=s.prerequisite==null||SkillTreeClientState.unlocked.contains(s.prerequisite.name());boolean canBuy=bought?s.isActive():ready&&SkillTreeClientState.points>=s.cost;
+    addRenderableWidget(Button.builder(Component.literal((bought?(s.isActive()?"⚡ ":"✓ "):"")+s.title+(bought?"":"  ·  "+s.cost+"✦")),b->{if(!SkillTreeClientState.unlocked.contains(s.name()))Network.unlock(s.name());else if(s.isActive())Network.useAbility(s.name());}).bounds(x,y,cardW,cardH).build()).active=canBuy;
    }
   }
   if(!SkillTreeClientState.classId.isEmpty()) {
@@ -58,7 +58,7 @@ public class SkillTreeScreen extends Screen {
      int edge=bought?0xFF70D5A9:(ready?0xFFD8B16A:0xFF536176);
      g.fill(x,y,x+cardW,y+2,edge);g.fill(x,y,x+2,y+cardH,edge);g.fill(x+cardW-2,y,x+cardW,y+cardH,0xFF0A1220);g.fill(x,y+cardH-2,x+cardW,y+cardH,0xFF0A1220);
      g.drawString(font,s.title,x+7,y+10,bought?0xFF9FF0C9:0xFFFFFFFF);
-     g.drawString(font,"Цена: "+s.cost+" очк.",x+7,y+29,0xFFCBD6E5);
+     g.drawString(font,s.isActive()?"АКТИВНЫЙ НАВЫК":"Цена: "+s.cost+" очк.",x+7,y+29,s.isActive()?0xFFFFD98A:0xFFCBD6E5);
      String req=s.prerequisite==null?"Стартовый навык":(ready?"Предыдущий навык открыт":"Нужен: "+s.prerequisite.title);
      g.drawString(font,req,x+7,y+47,ready?0xFF8FD9C0:0xFFFFB38A);
     }
