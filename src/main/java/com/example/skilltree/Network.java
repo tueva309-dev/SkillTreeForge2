@@ -1,45 +1,37 @@
 package com.example.skilltree;
-
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.simple.SimpleChannel;
 import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.network.PacketDistributor;
-import net.minecraft.server.level.ServerPlayer;
 import java.util.function.Supplier;
-
 public class Network {
-    private static final String VERSION = "1";
-    public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
-        new ResourceLocation(SkillTreeMod.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
-    private static int id=0;
-    public static void register() {
-        CHANNEL.messageBuilder(UnlockPacket.class, id++, net.minecraftforge.network.NetworkDirection.PLAY_TO_SERVER)
-            .encoder((p,b)->b.writeUtf(p.skill)).decoder(b->new UnlockPacket(b.readUtf()))
-            .consumerMainThread(UnlockPacket::handle).add();
-    }
-    public static void unlock(String skill) { CHANNEL.sendToServer(new UnlockPacket(skill)); }
-
-    public static class UnlockPacket {
-        final String skill;
-        UnlockPacket(String skill) { this.skill=skill; }
-        void handle(Supplier<NetworkEvent.Context> ctx) {
-            ctx.get().enqueueWork(() -> {
-                ServerPlayer player=ctx.get().getSender();
-                if (player==null) return;
-                Skill.byId(skill).ifPresent(s -> {
-                    var data=player.getPersistentData();
-                    var tree=data.getCompound("skilltree");
-                    if (tree.getBoolean(s.name())) return;
-                    if (s.prerequisite!=null && !tree.getBoolean(s.prerequisite.name())) return;
-                    if (player.experienceLevel < s.cost) return;
-                    player.giveExperienceLevels(-s.cost);
-                    tree.putBoolean(s.name(), true);
-                    data.put("skilltree", tree);
-                });
-            });
-            ctx.get().setPacketHandled(true);
-        }
-    }
+ private static final String VERSION="3";
+ public static final SimpleChannel CHANNEL=NetworkRegistry.newSimpleChannel(new ResourceLocation(SkillTreeMod.MODID,"main"),()->VERSION,VERSION::equals,VERSION::equals);
+ private static int id=0;
+ public static void register(){
+  CHANNEL.messageBuilder(ChooseClassPacket.class,id++,net.minecraftforge.network.NetworkDirection.PLAY_TO_SERVER).encoder((p,b)->b.writeUtf(p.classId)).decoder(b->new ChooseClassPacket(b.readUtf())).consumerMainThread(ChooseClassPacket::handle).add();
+  CHANNEL.messageBuilder(ChooseSubclassPacket.class,id++,net.minecraftforge.network.NetworkDirection.PLAY_TO_SERVER).encoder((p,b)->b.writeUtf(p.subclassId)).decoder(b->new ChooseSubclassPacket(b.readUtf())).consumerMainThread(ChooseSubclassPacket::handle).add();
+  CHANNEL.messageBuilder(UnlockPacket.class,id++,net.minecraftforge.network.NetworkDirection.PLAY_TO_SERVER).encoder((p,b)->b.writeUtf(p.skill)).decoder(b->new UnlockPacket(b.readUtf())).consumerMainThread(UnlockPacket::handle).add();
+  CHANNEL.messageBuilder(AdminActionPacket.class,id++,net.minecraftforge.network.NetworkDirection.PLAY_TO_SERVER).encoder((p,b)->{b.writeUtf(p.action);b.writeUtf(p.target);b.writeVarInt(p.amount);b.writeUtf(p.classId);}).decoder(b->new AdminActionPacket(b.readUtf(),b.readUtf(),b.readVarInt(),b.readUtf())).consumerMainThread(AdminActionPacket::handle).add();
+  CHANNEL.messageBuilder(StatePacket.class,id++,net.minecraftforge.network.NetworkDirection.PLAY_TO_CLIENT).encoder((p,b)->{b.writeUtf(p.classId);b.writeUtf(p.subclassId);b.writeVarInt(p.points);b.writeVarInt(p.unlocked.length);for(String s:p.unlocked)b.writeUtf(s);}).decoder(b->{String c=b.readUtf();String sub=b.readUtf();int points=b.readVarInt();int n=b.readVarInt();String[] u=new String[n];for(int i=0;i<n;i++)u[i]=b.readUtf();return new StatePacket(c,sub,points,u);}).consumerMainThread(StatePacket::handle).add();
+  CHANNEL.messageBuilder(OpenAdminPacket.class,id++,net.minecraftforge.network.NetworkDirection.PLAY_TO_CLIENT).encoder((p,b)->{}).decoder(b->new OpenAdminPacket()).consumerMainThread(OpenAdminPacket::handle).add();
+  CHANNEL.messageBuilder(RequestAdminPacket.class,id++,net.minecraftforge.network.NetworkDirection.PLAY_TO_SERVER).encoder((p,b)->{}).decoder(b->new RequestAdminPacket()).consumerMainThread(RequestAdminPacket::handle).add();
+ }
+ private static void init(ServerPlayer p){var root=p.getPersistentData();var t=root.getCompound("skilltree");if(!root.contains("skilltree")){t.putString("class","");t.putString("subclass","");t.putInt("points",0);t.putInt("kills",0);t.put("unlocked",new net.minecraft.nbt.CompoundTag());root.put("skilltree",t);}}
+ public static void sync(ServerPlayer p){init(p);var t=p.getPersistentData().getCompound("skilltree");var u=t.getCompound("unlocked");CHANNEL.send(PacketDistributor.PLAYER.with(()->p),new StatePacket(t.getString("class"),t.getString("subclass"),t.getInt("points"),u.getAllKeys().toArray(new String[0])));}
+ public static void chooseClass(String c){CHANNEL.sendToServer(new ChooseClassPacket(c));}
+ public static void chooseSubclass(String s){CHANNEL.sendToServer(new ChooseSubclassPacket(s));}
+ public static void unlock(String s){CHANNEL.sendToServer(new UnlockPacket(s));}
+ public static void requestAdmin(){CHANNEL.sendToServer(new RequestAdminPacket());}
+ public static void adminGrant(String t,int n){CHANNEL.sendToServer(new AdminActionPacket("grant",t,n,""));}
+ public static void adminClass(String t,String c){CHANNEL.sendToServer(new AdminActionPacket("class",t,0,c));}
+ public static class ChooseClassPacket{final String classId;ChooseClassPacket(String c){classId=c;}void handle(Supplier<NetworkEvent.Context>x){x.get().enqueueWork(()->{ServerPlayer p=x.get().getSender();if(p==null)return;init(p);var t=p.getPersistentData().getCompound("skilltree");SkillClass c=SkillClass.byId(classId);if(c!=null&&t.getString("class").isEmpty()){t.putString("class",c.name());t.putString("subclass","");t.putInt("points",3);p.getPersistentData().put("skilltree",t);sync(p);}});x.get().setPacketHandled(true);}}
+ public static class ChooseSubclassPacket{final String subclassId;ChooseSubclassPacket(String s){subclassId=s;}void handle(Supplier<NetworkEvent.Context>x){x.get().enqueueWork(()->{ServerPlayer p=x.get().getSender();if(p==null)return;init(p);var t=p.getPersistentData().getCompound("skilltree");SkillSubclass sub=SkillSubclass.byId(subclassId);if(sub!=null&&t.getString("class").equals(sub.owner.name())&&t.getString("subclass").isEmpty()){t.putString("subclass",sub.name());p.getPersistentData().put("skilltree",t);sync(p);}});x.get().setPacketHandled(true);}}
+ public static class UnlockPacket{final String skill;UnlockPacket(String s){skill=s;}void handle(Supplier<NetworkEvent.Context>x){x.get().enqueueWork(()->{ServerPlayer p=x.get().getSender();if(p==null)return;init(p);Skill.byId(skill).ifPresent(s->{var t=p.getPersistentData().getCompound("skilltree");var u=t.getCompound("unlocked");if(!t.getString("class").equals(s.owner.name())||t.getString("subclass").isEmpty()||u.getBoolean(s.name())||(s.prerequisite!=null&&!u.getBoolean(s.prerequisite.name()))||t.getInt("points")<s.cost)return;t.putInt("points",t.getInt("points")-s.cost);u.putBoolean(s.name(),true);t.put("unlocked",u);p.getPersistentData().put("skilltree",t);sync(p);});});x.get().setPacketHandled(true);}}
+ public static class AdminActionPacket{final String action,target,classId;final int amount;AdminActionPacket(String a,String t,int n,String c){action=a;target=t;amount=n;classId=c;}void handle(Supplier<NetworkEvent.Context>x){x.get().enqueueWork(()->{ServerPlayer admin=x.get().getSender();if(admin==null||!admin.hasPermissions(2))return;ServerPlayer p=admin.server.getPlayerList().getPlayerByName(target);if(p==null){admin.sendSystemMessage(net.minecraft.network.chat.Component.literal("Игрок не найден или не в сети."));return;}init(p);var t=p.getPersistentData().getCompound("skilltree");if(action.equals("grant"))t.putInt("points",Math.max(0,Math.min(100000,t.getInt("points")+amount)));else if(action.equals("class")){SkillClass c=SkillClass.byId(classId);if(c!=null){t.putString("class",c.name());t.putString("subclass","");t.put("unlocked",new net.minecraft.nbt.CompoundTag());}}p.getPersistentData().put("skilltree",t);sync(p);admin.sendSystemMessage(net.minecraft.network.chat.Component.literal("Данные SkillTree обновлены для "+target));});x.get().setPacketHandled(true);}}
+ public static class StatePacket{final String classId,subclassId;final int points;final String[] unlocked;StatePacket(String c,String sub,int p,String[]u){classId=c;subclassId=sub;points=p;unlocked=u;}void handle(Supplier<NetworkEvent.Context>x){x.get().enqueueWork(()->{SkillTreeClientState.set(classId,subclassId,points,unlocked);net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT,()->()->ClientPacketHandler.refreshTree(classId.isEmpty()||subclassId.isEmpty()));});x.get().setPacketHandled(true);}}
+ public static class OpenAdminPacket{void handle(Supplier<NetworkEvent.Context>x){x.get().enqueueWork(()->net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT,()->()->ClientPacketHandler.openAdmin()));x.get().setPacketHandled(true);}}
+ public static class RequestAdminPacket{void handle(Supplier<NetworkEvent.Context>x){x.get().enqueueWork(()->{ServerPlayer p=x.get().getSender();if(p!=null&&p.hasPermissions(2))CHANNEL.send(PacketDistributor.PLAYER.with(()->p),new OpenAdminPacket());});x.get().setPacketHandled(true);}}
 }

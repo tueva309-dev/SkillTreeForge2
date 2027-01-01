@@ -3,6 +3,8 @@ name: Build Forge mod
 on:
   workflow_dispatch:
   push:
+    branches: [ main, master, 'feature/**' ]
+  pull_request:
     branches: [ main, master ]
 
 permissions:
