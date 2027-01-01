@@ -10,6 +10,7 @@ public class SkillTreeMod {
     public static final String MODID = "skilltree";
     public SkillTreeMod() {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
+        ModItems.ITEMS.register(bus);
         Network.register();
         MinecraftForge.EVENT_BUS.register(new SkillEffects());
     }
