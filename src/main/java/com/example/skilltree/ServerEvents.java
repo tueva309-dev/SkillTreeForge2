@@ -10,9 +10,12 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid=SkillTreeMod.MODID)
 public class ServerEvents {
  @SubscribeEvent public static void onLogin(PlayerEvent.PlayerLoggedInEvent e){if(e.getEntity() instanceof ServerPlayer p)Network.sync(p);}
+ @SubscribeEvent public static void onClone(PlayerEvent.Clone e){
+  e.getEntity().getPersistentData().put("skilltree",e.getOriginal().getPersistentData().getCompound("skilltree").copy());
+ }
  @SubscribeEvent public static void onMobKilled(LivingDeathEvent e){
   if(!(e.getSource().getEntity() instanceof ServerPlayer p)||!(e.getEntity() instanceof Monster))return;
-  var tag=p.getPersistentData().getCompound("skilltree"); if(tag.getString("class").isEmpty())return;
+  var tag=p.getPersistentData().getCompound("skilltree");if(tag.getString("class").isEmpty())return;
   int kills=tag.getInt("kills")+1;
   if(kills>=5){tag.putInt("kills",0);tag.putInt("points",tag.getInt("points")+1);}else tag.putInt("kills",kills);
   p.getPersistentData().put("skilltree",tag);Network.sync(p);
