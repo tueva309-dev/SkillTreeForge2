@@ -46,13 +46,22 @@ public class SkillTreeScreen extends Screen {
     g.drawString(font,"Открой предыдущий навык, чтобы продолжить ветку",left+188,height-38,0xFFB7C7DC);
     List<Skill> skills=new ArrayList<>();for(Skill s:Skill.values())if(c!=null&&s.owner==c)skills.add(s);
     int cardW=126,cardH=76,gap=9,total=cardW*3+gap*2,start=cx-total/2,top=105;
+    Skill hovered=null;
     for(int i=0;i<skills.size();i++){Skill s=skills.get(i);int x=start+(i%3)*(cardW+gap),y=top+(i/3)*(cardH+gap);boolean bought=SkillTreeClientState.unlocked.contains(s.name());boolean ready=s.prerequisite==null||SkillTreeClientState.unlocked.contains(s.prerequisite.name());
+     if(mx>=x&&mx<=x+cardW&&my>=y&&my<=y+cardH)hovered=s;
      int color=bought?0xFF245342:(ready?0xFF344A68:0xFF252F40);g.fill(x,y,x+cardW,y+cardH,color);g.fill(x,y,x+cardW,y+2,bought?0xFF70D5A9:(ready?0xFFD8B16A:0xFF536176));
      g.drawString(font,s.title,x+7,y+10,bought?0xFF9FF0C9:0xFFFFFFFF);
-     g.drawString(font,s.description,x+7,y+29,0xFFCBD6E5);
+     g.drawString(font,"Цена: "+s.cost+" очк.",x+7,y+29,0xFFCBD6E5);
      String req=s.prerequisite==null?"Стартовый навык":(ready?"Предыдущий навык открыт":"Нужен: "+s.prerequisite.title);
      g.drawString(font,req,x+7,y+47,ready?0xFF8FD9C0:0xFFFFB38A);
     }
+    if(hovered==null&&!skills.isEmpty())hovered=skills.get(0);
+    if(hovered!=null){
+     int dy=height-108;g.fill(left+12,dy,right-12,height-51,0xFF0D1726);g.fill(left+12,dy,right-12,dy+2,0xFFD8A85C);
+     g.drawString(font,hovered.title+"  ·  "+hovered.cost+" очков",left+20,dy+9,0xFFFFD98A);
+     int lineY=dy+23;for(Component line:font.split(Component.literal(hovered.description),right-left-40)){g.drawString(font,line,left+20,lineY,0xFFE0E8F2);lineY+=10;if(lineY>height-57)break;}
+    }
+    g.drawString(font,"Наведи курсор на способность, чтобы прочитать описание",left+18,height-48,0xFF9EADC0);
    }
   }
   super.render(g,mx,my,partial);
