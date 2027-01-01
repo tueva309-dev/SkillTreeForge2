@@ -25,8 +25,8 @@ public class AdminScreen extends Screen {
   addRenderableWidget(Button.builder(Component.literal("Закрыть"),b->{save(target.getValue().trim(),amount.getValue().trim());onClose();}).bounds(cx-55,height-42,110,24).build());
  }
  @Override public void render(GuiGraphics g,int mx,int my,float partial){
-  g.fillGradient(0,0,width,height,0xF20A1020,0xF21A2439);int cx=width/2;
-  g.fill(cx-165,24,cx+165,height-20,0xFF111C2D);g.fill(cx-165,24,cx+165,65,0xFF293F5E);g.fill(cx-165,65,cx+165,67,0xFFD8A85C);
+  g.fillGradient(0,0,width,height,0xF2070D19,0xF21B2940);int cx=width/2;
+  g.fill(cx-168,21,cx+168,height-17,0xFF050A13);g.fillGradient(cx-165,24,cx+165,height-20,0xFF1D2D45,0xFF101A2A);g.fillGradient(cx-165,24,cx+165,65,0xFF354E70,0xFF1F304A);g.fill(cx-165,65,cx+165,68,0xFFD8A85C);
   g.drawCenteredString(font,"✦  ПАНЕЛЬ АДМИНИСТРАТОРА  ✦",cx,39,0xFFFFD98A);
   g.drawString(font,"ИГРОК",cx-125,70,0xFFB7C7DC);g.drawString(font,"КОЛИЧЕСТВО ОЧКОВ",cx-125,113,0xFFB7C7DC);
   g.drawCenteredString(font,"Поля сохраняются автоматически на этом ПК",cx,height-58,0xFF8FD9C0);
