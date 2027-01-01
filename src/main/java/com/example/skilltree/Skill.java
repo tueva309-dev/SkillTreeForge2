@@ -1,24 +1,12 @@
 package com.example.skilltree;
 import java.util.Optional;
 public enum Skill {
- WARRIOR_POWER(SkillClass.WARRIOR,"Мощный удар","Урон ближнего боя увеличен",1,null),
- WARRIOR_VITALITY(SkillClass.WARRIOR,"Закалка","Максимальное здоровье +4",2,WARRIOR_POWER),
- WARRIOR_RAGE(SkillClass.WARRIOR,"Ярость","Сила I в бою",3,WARRIOR_VITALITY),
- MAGE_SPARK(SkillClass.MAGE,"Искра","Скорость передвижения мага",1,null),
- MAGE_WARD(SkillClass.MAGE,"Магический щит","Сопротивление урону",2,MAGE_SPARK),
- MAGE_ARCANE(SkillClass.MAGE,"Тайная сила","Усиленная защита",3,MAGE_WARD),
- ARCHER_AIM(SkillClass.ARCHER,"Меткий глаз","Скорость при прицеливании",1,null),
- ARCHER_HUNTER(SkillClass.ARCHER,"Охотник","Бонус скорости",2,ARCHER_AIM),
- ARCHER_PIERCE(SkillClass.ARCHER,"Пробивающий выстрел","Сила при стрельбе",3,ARCHER_HUNTER),
- ASSASSIN_SHADOW(SkillClass.ASSASSIN,"Тень","Скорость передвижения",1,null),
- ASSASSIN_CRIT(SkillClass.ASSASSIN,"Точный удар","Урон ближнего боя увеличен",2,ASSASSIN_SHADOW),
- ASSASSIN_VANISH(SkillClass.ASSASSIN,"Исчезновение","Сопротивление в бою",3,ASSASSIN_CRIT),
- MINER_HASTE(SkillClass.MINER,"Быстрая кирка","Ускорение добычи",1,null),
- MINER_VEIN(SkillClass.MINER,"Жила руды","Ускорение добычи II",2,MINER_HASTE),
- MINER_ENDURANCE(SkillClass.MINER,"Подземная стойкость","Сопротивление под землёй",3,MINER_VEIN),
- ALCHEMIST_BREW(SkillClass.ALCHEMIST,"Зельевар","Скорость передвижения",1,null),
- ALCHEMIST_TONIC(SkillClass.ALCHEMIST,"Тоник","Сопротивление урону",2,ALCHEMIST_BREW),
- ALCHEMIST_MASTER(SkillClass.ALCHEMIST,"Мастер эликсиров","Усиленная стойкость",3,ALCHEMIST_TONIC);
+ WARRIOR_POWER(SkillClass.WARRIOR,"Мощный удар","Урон ближнего боя увеличен",1,null), WARRIOR_VITALITY(SkillClass.WARRIOR,"Закалка","Максимальное здоровье +4",2,WARRIOR_POWER), WARRIOR_RAGE(SkillClass.WARRIOR,"Ярость","Сила I в бою",3,WARRIOR_VITALITY), WARRIOR_SHIELD(SkillClass.WARRIOR,"Несокрушимый щит","Сопротивление урону",2,WARRIOR_POWER), WARRIOR_REGEN(SkillClass.WARRIOR,"Боевой дух","Регенерация после боя",3,WARRIOR_SHIELD), WARRIOR_CHARGE(SkillClass.WARRIOR,"Натиск","Ускорение в бою",3,WARRIOR_RAGE),
+ MAGE_SPARK(SkillClass.MAGE,"Искра","Скорость передвижения",1,null), MAGE_WARD(SkillClass.MAGE,"Магический щит","Сопротивление урону",2,MAGE_SPARK), MAGE_ARCANE(SkillClass.MAGE,"Тайная сила","Усиленная защита",3,MAGE_WARD), MAGE_MANA(SkillClass.MAGE,"Поток маны","Скорость передвижения",2,MAGE_SPARK), MAGE_FROST(SkillClass.MAGE,"Ледяное дыхание","Защита от опасностей",3,MAGE_MANA), MAGE_OVERLOAD(SkillClass.MAGE,"Перегрузка","Сила и скорость",3,MAGE_ARCANE),
+ ARCHER_AIM(SkillClass.ARCHER,"Меткий глаз","Меткость и концентрация",1,null), ARCHER_HUNTER(SkillClass.ARCHER,"Охотник","Бонус скорости",2,ARCHER_AIM), ARCHER_PIERCE(SkillClass.ARCHER,"Пробивающий выстрел","Сила при стрельбе",3,ARCHER_HUNTER), ARCHER_QUIVER(SkillClass.ARCHER,"Быстрый колчан","Скорость передвижения",2,ARCHER_AIM), ARCHER_TRACKER(SkillClass.ARCHER,"Следопыт","Ускорение",3,ARCHER_QUIVER), ARCHER_FOCUS(SkillClass.ARCHER,"Концентрация","Сила",3,ARCHER_PIERCE),
+ ASSASSIN_SHADOW(SkillClass.ASSASSIN,"Тень","Скорость передвижения",1,null), ASSASSIN_CRIT(SkillClass.ASSASSIN,"Точный удар","Урон ближнего боя увеличен",2,ASSASSIN_SHADOW), ASSASSIN_VANISH(SkillClass.ASSASSIN,"Исчезновение","Сопротивление в бою",3,ASSASSIN_CRIT), ASSASSIN_REFLEX(SkillClass.ASSASSIN,"Рефлексы","Скорость передвижения",2,ASSASSIN_SHADOW), ASSASSIN_POISON(SkillClass.ASSASSIN,"Яд","Сила",3,ASSASSIN_REFLEX), ASSASSIN_EXECUTE(SkillClass.ASSASSIN,"Казнь","Усиление в бою",3,ASSASSIN_VANISH),
+ MINER_HASTE(SkillClass.MINER,"Быстрая кирка","Ускорение добычи",1,null), MINER_VEIN(SkillClass.MINER,"Жила руды","Ускорение добычи II",2,MINER_HASTE), MINER_ENDURANCE(SkillClass.MINER,"Подземная стойкость","Сопротивление",3,MINER_VEIN), MINER_LANTERN(SkillClass.MINER,"Глаз шахтёра","Ночное зрение",2,MINER_HASTE), MINER_FORTUNE(SkillClass.MINER,"Удачливая рука","Ускорение добычи",3,MINER_LANTERN), MINER_STONE_SKIN(SkillClass.MINER,"Каменная кожа","Сопротивление",3,MINER_ENDURANCE),
+ ALCHEMIST_BREW(SkillClass.ALCHEMIST,"Зельевар","Скорость передвижения",1,null), ALCHEMIST_TONIC(SkillClass.ALCHEMIST,"Тоник","Сопротивление урону",2,ALCHEMIST_BREW), ALCHEMIST_MASTER(SkillClass.ALCHEMIST,"Мастер эликсиров","Усиленная стойкость",3,ALCHEMIST_TONIC), ALCHEMIST_HEAL(SkillClass.ALCHEMIST,"Целебный настой","Регенерация",2,ALCHEMIST_BREW), ALCHEMIST_PURIFY(SkillClass.ALCHEMIST,"Очищение","Сопротивление",3,ALCHEMIST_HEAL), ALCHEMIST_CATALYST(SkillClass.ALCHEMIST,"Катализатор","Сила",3,ALCHEMIST_MASTER);
  public final SkillClass owner; public final String title,description; public final int cost; public final Skill prerequisite;
  Skill(SkillClass o,String t,String d,int c,Skill p){owner=o;title=t;description=d;cost=c;prerequisite=p;}
  public static Optional<Skill> byId(String id){try{return Optional.of(valueOf(id));}catch(Exception e){return Optional.empty();}}
