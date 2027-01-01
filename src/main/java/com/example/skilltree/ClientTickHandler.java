@@ -17,5 +17,18 @@ public class ClientTickHandler {
         if (ClientSetup.TOGGLE_ABILITIES != null && ClientSetup.TOGGLE_ABILITIES.consumeClick()) {
             Network.toggleAbilities();
         }
+        if (ClientSetup.USE_ABILITY != null && ClientSetup.USE_ABILITY.consumeClick()) {
+            String ability = switch (SkillTreeClientState.classId) {
+                case "WARRIOR" -> "WARRIOR_EXECUTION";
+                case "MAGE" -> "MAGE_ARCANE_BOLT";
+                case "ARCHER" -> "ARCHER_MARKSMAN";
+                case "ASSASSIN" -> "ASSASSIN_SHADOWSTEP";
+                case "MINER" -> "MINER_SEISMIC";
+                case "ALCHEMIST" -> "ALCHEMIST_RESTORATION";
+                default -> "";
+            };
+            if (!ability.isEmpty() && SkillTreeClientState.unlocked.contains(ability)) Network.useAbility(ability);
+            else if (!ability.isEmpty()) Minecraft.getInstance().player.displayClientMessage(net.minecraft.network.chat.Component.literal("Сначала открой активный навык в древе!"), true);
+        }
     }
 }
