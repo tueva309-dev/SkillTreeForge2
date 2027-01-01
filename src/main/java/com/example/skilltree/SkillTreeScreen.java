@@ -6,31 +6,55 @@ import net.minecraft.client.gui.components.Button;
 import java.util.ArrayList;
 import java.util.List;
 public class SkillTreeScreen extends Screen {
- public SkillTreeScreen(){super(Component.literal("Древо специализации"));}
+ public SkillTreeScreen(){super(Component.literal("Хроники героя"));}
  @Override protected void init(){
+  int cx=width/2;
   if(SkillTreeClientState.classId.isEmpty()){
-   int y=height/2-75;
-   for(SkillClass c:SkillClass.values()){
-    final String classId=c.name();
-    addRenderableWidget(Button.builder(Component.literal(c.title+" — "+c.description),b->Network.chooseClass(classId)).bounds(width/2-135,y,270,24).build());
-    y+=29;
-   }
+   int y=Math.max(82,height/2-92);
+   for(SkillClass c:SkillClass.values()){final String id=c.name();addRenderableWidget(Button.builder(Component.literal(c.title+"  ›"),b->Network.chooseClass(id)).bounds(cx-145,y,290,28).build());y+=34;}
+  }else if(SkillTreeClientState.subclassId.isEmpty()){
+   SkillClass owner=SkillClass.byId(SkillTreeClientState.classId);if(owner==null)return;int y=Math.max(100,height/2-48);
+   for(SkillSubclass sub:SkillSubclass.values())if(sub.owner==owner){final String id=sub.name();addRenderableWidget(Button.builder(Component.literal(sub.title+"  ›"),b->Network.chooseSubclass(id)).bounds(cx-145,y,290,34).build());y+=46;}
   }else{
-   SkillClass c=SkillClass.byId(SkillTreeClientState.classId);if(c==null)return;
-   List<Skill> skills=new ArrayList<>();for(Skill s:Skill.values())if(s.owner==c)skills.add(s);
-   int start=width/2-130;
-   for(int i=0;i<skills.size();i++){
-    Skill s=skills.get(i);
-    addRenderableWidget(Button.builder(Component.literal((SkillTreeClientState.unlocked.contains(s.name())?"✓ ":"")+s.title+"  •  "+s.cost+" очк."),b->{if(!SkillTreeClientState.unlocked.contains(s.name()))Network.unlock(s.name());}).bounds(start+(i%2)*140,height/2-45+(i/2)*58,130,42).build());
+   SkillClass owner=SkillClass.byId(SkillTreeClientState.classId);if(owner==null)return;List<Skill> skills=new ArrayList<>();for(Skill s:Skill.values())if(s.owner==owner)skills.add(s);
+   int cardW=126,cardH=76,gap=9,total=cardW*3+gap*2,start=cx-total/2,top=105;
+   for(int i=0;i<skills.size();i++){Skill s=skills.get(i);int x=start+(i%3)*(cardW+gap),y=top+(i/3)*(cardH+gap);boolean bought=SkillTreeClientState.unlocked.contains(s.name());boolean ready=s.prerequisite==null||SkillTreeClientState.unlocked.contains(s.prerequisite.name());boolean canBuy=!bought&&ready&&SkillTreeClientState.points>=s.cost;
+    addRenderableWidget(Button.builder(Component.literal((bought?"✓ ":"")+s.title+"  ·  "+s.cost+"✦"),b->{if(!SkillTreeClientState.unlocked.contains(s.name()))Network.unlock(s.name());}).bounds(x,y,cardW,cardH).build()).active=canBuy;
    }
   }
+  addRenderableWidget(Button.builder(Component.literal("✕"),b->onClose()).bounds(width/2+190,27,22,20).build());
  }
  @Override public void render(GuiGraphics g,int mx,int my,float partial){
-  renderBackground(g);int cx=width/2;
-  g.fill(0,0,width,height,0xC909101C);g.fill(cx-175,22,cx+175,height-22,0xF0192436);g.fill(cx-175,22,cx+175,58,0xFF263B59);
-  g.drawCenteredString(font,"✦  ДРЕВО СПЕЦИАЛИЗАЦИИ  ✦",cx,36,0xFFFFD477);
-  if(SkillTreeClientState.classId.isEmpty()){g.drawCenteredString(font,"ВЫБОР КЛАССА",cx,75,0xFFFFFFFF);g.drawCenteredString(font,"Класс определяет доступную ветку навыков.",cx,95,0xFFB8C8DE);}
-  else{SkillClass c=SkillClass.byId(SkillTreeClientState.classId);g.drawCenteredString(font,c==null?"":c.title.toUpperCase(),cx,70,0xFFFFD477);g.drawCenteredString(font,"Очки развития: "+SkillTreeClientState.points,cx,88,0xFF8FE0B2);g.drawCenteredString(font,"1 очко за каждые 5 побед над враждебными мобами",cx,height-42,0xFFB8C8DE);}
+  g.fillGradient(0,0,width,height,0xF20A1020,0xF21A2439);
+  int cx=width/2,left=cx-210,right=cx+210;
+  g.fill(left-2,18,right+2,height-18,0xFF080D18);g.fill(left,20,right,height-20,0xFF172338);
+  g.fill(left,20,right,62,0xFF263B59);g.fill(left,63,right,65,0xFFB88A49);
+  g.drawCenteredString(font,"✦  ХРОНИКИ ГЕРОЯ  ✦",cx,34,0xFFFFD98A);
+  if(SkillTreeClientState.classId.isEmpty()){
+   g.drawCenteredString(font,"ВЫБЕРИ СВОЙ ПУТЬ",cx,75,0xFFFFFFFF);g.drawCenteredString(font,"Каждый класс открывает уникальную ветку развития",cx,Math.max(82,height/2-108),0xFFB7C7DC);
+  }else{
+   SkillClass c=SkillClass.byId(SkillTreeClientState.classId);
+   if(c!=null){g.drawString(font,c.title.toUpperCase(),left+17,76,0xFFFFD98A);g.drawString(font,c.description,left+17,89,0xFFB7C7DC);}
+   if(SkillTreeClientState.subclassId.isEmpty()){
+    g.drawCenteredString(font,"ВЫБЕРИ ПОДКЛАСС",cx,Math.max(80,height/2-72),0xFFFFFFFF);
+    g.drawCenteredString(font,"Подкласс задаёт стиль игры и специализацию героя",cx,Math.max(92,height/2-58),0xFFB7C7DC);
+   }else{
+    SkillSubclass sub=SkillSubclass.byId(SkillTreeClientState.subclassId);
+    if(sub!=null){g.drawString(font,sub.title+"  ·  "+sub.description,left+17,96,0xFF8FD9C0);}
+    g.fill(left+12,height-42,right-12,height-27,0xFF253A51);
+    g.drawString(font,"✦ "+SkillTreeClientState.points+" очков развития",left+20,height-38,0xFFFFD98A);
+    g.drawString(font,"Открой предыдущий навык, чтобы продолжить ветку",left+188,height-38,0xFFB7C7DC);
+    List<Skill> skills=new ArrayList<>();for(Skill s:Skill.values())if(c!=null&&s.owner==c)skills.add(s);
+    int cardW=126,cardH=76,gap=9,total=cardW*3+gap*2,start=cx-total/2,top=105;
+    for(int i=0;i<skills.size();i++){Skill s=skills.get(i);int x=start+(i%3)*(cardW+gap),y=top+(i/3)*(cardH+gap);boolean bought=SkillTreeClientState.unlocked.contains(s.name());boolean ready=s.prerequisite==null||SkillTreeClientState.unlocked.contains(s.prerequisite.name());
+     int color=bought?0xFF245342:(ready?0xFF344A68:0xFF252F40);g.fill(x,y,x+cardW,y+cardH,color);g.fill(x,y,x+cardW,y+2,bought?0xFF70D5A9:(ready?0xFFD8B16A:0xFF536176));
+     g.drawString(font,s.title,x+7,y+10,bought?0xFF9FF0C9:0xFFFFFFFF);
+     g.drawString(font,s.description,x+7,y+29,0xFFCBD6E5);
+     String req=s.prerequisite==null?"Стартовый навык":(ready?"Предыдущий навык открыт":"Нужен: "+s.prerequisite.title);
+     g.drawString(font,req,x+7,y+47,ready?0xFF8FD9C0:0xFFFFB38A);
+    }
+   }
+  }
   super.render(g,mx,my,partial);
  }
  @Override public boolean isPauseScreen(){return false;}
