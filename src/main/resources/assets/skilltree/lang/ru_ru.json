@@ -4,5 +4,8 @@
   "item.skilltree.mage_focus": "Фокус мага",
   "item.skilltree.ranger_bow": "Лук следопыта",
   "item.skilltree.miner_pickaxe": "Кирка шахтёра",
-  "item.skilltree.alchemist_catalyst": "Алхимический катализатор"
+  "item.skilltree.alchemist_catalyst": "Алхимический катализатор",
+  "key.skilltree.open": "Открыть древо навыков",
+  "key.skilltree.toggle_abilities": "Включить/выключить способности",
+  "key.categories.skilltree": "Skill Tree"
 }
