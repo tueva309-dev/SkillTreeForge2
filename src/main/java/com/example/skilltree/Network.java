@@ -42,6 +42,16 @@ public class Network {
    default -> ItemStack.EMPTY;
   };
   if(!stack.isEmpty()&&!p.getInventory().add(stack))p.drop(stack,false);
+  ItemStack[] armor=switch(classId){
+   case "WARRIOR" -> new ItemStack[]{new ItemStack(ModItems.WARRIOR_HELMET.get()),new ItemStack(ModItems.WARRIOR_CHESTPLATE.get()),new ItemStack(ModItems.WARRIOR_LEGGINGS.get()),new ItemStack(ModItems.WARRIOR_BOOTS.get())};
+   case "MAGE" -> new ItemStack[]{new ItemStack(ModItems.MAGE_HOOD.get()),new ItemStack(ModItems.MAGE_ROBE.get()),new ItemStack(ModItems.MAGE_LEGGINGS.get()),new ItemStack(ModItems.MAGE_BOOTS.get())};
+   case "ARCHER" -> new ItemStack[]{new ItemStack(ModItems.ARCHER_HOOD.get()),new ItemStack(ModItems.ARCHER_TUNIC.get()),new ItemStack(ModItems.ARCHER_LEGGINGS.get()),new ItemStack(ModItems.ARCHER_BOOTS.get())};
+   case "ASSASSIN" -> new ItemStack[]{new ItemStack(ModItems.ASSASSIN_MASK.get()),new ItemStack(ModItems.ASSASSIN_CHESTPLATE.get()),new ItemStack(ModItems.ASSASSIN_LEGGINGS.get()),new ItemStack(ModItems.ASSASSIN_BOOTS.get())};
+   case "MINER" -> new ItemStack[]{new ItemStack(ModItems.MINER_HELMET.get()),new ItemStack(ModItems.MINER_CHESTPLATE.get()),new ItemStack(ModItems.MINER_LEGGINGS.get()),new ItemStack(ModItems.MINER_BOOTS.get())};
+   case "ALCHEMIST" -> new ItemStack[]{new ItemStack(ModItems.ALCHEMIST_GOGGLES.get()),new ItemStack(ModItems.ALCHEMIST_COAT.get()),new ItemStack(ModItems.ALCHEMIST_LEGGINGS.get()),new ItemStack(ModItems.ALCHEMIST_BOOTS.get())};
+   default -> new ItemStack[0];
+  };
+  for(int i=0;i<armor.length;i++){if(!p.getInventory().add(armor[i]))p.drop(armor[i],false);}
  }
  public static void sync(ServerPlayer p){init(p);var t=p.getPersistentData().getCompound("skilltree");var u=t.getCompound("unlocked");CHANNEL.send(PacketDistributor.PLAYER.with(()->p),new StatePacket(t.getString("class"),t.getString("subclass"),t.getInt("points"),u.getAllKeys().toArray(new String[0]),t.getBoolean("abilities_enabled")));}
  public static void chooseClass(String c){CHANNEL.sendToServer(new ChooseClassPacket(c));}
